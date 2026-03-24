@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root {
+  --bg: #0a0b0f;
+  --surface: #13141b;
+  --surface2: #1c1d26;
+  --border: #2a2d3a;
+  --text: #e4e6ef;
+  --text2: #8b8fa4;
+  --accent: #6ee7b7;
+  --blue: #3b82f6;
+  --amber: #f59e0b;
+  --red: #f87171;
+  --pink: #ec4899;
+  --mono: 'Segoe UI Mono', 'Cascadia Mono', 'Consolas', monospace;
+  --sans: 'Segoe UI', system-ui, sans-serif;
+}
+body {
+  width: 380px;
+  min-height: 200px;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 13px;
+  line-height: 1.5;
+  padding: 0;
+}
+.header {
+  padding: 14px 16px 10px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.header h1 {
+  font-family: var(--mono);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--accent);
+}
+.header h1 span { color: var(--text2); font-weight: 400; font-size: 12px; }
+.header .actions { display: flex; gap: 6px; }
+.header button {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text2);
+  padding: 3px 8px;
+  border-radius: 5px;
+  font-size: 11px;
+  cursor: pointer;
+}
+.header button:hover { color: var(--text); border-color: var(--text2); }
+
+.container { padding: 12px 16px 16px; }
+
+/* Current snapshot */
+.current { margin-bottom: 14px; }
+.current-label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  color: var(--text2);
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+
+.meters { display: flex; flex-direction: column; gap: 8px; }
+.meter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.meter-label {
+  font-size: 12px;
+  color: var(--text2);
+  width: 90px;
+  flex-shrink: 0;
+}
+.meter-bar {
+  flex: 1;
+  height: 8px;
+  background: var(--surface2);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.meter-fill {
+  height: 100%;
+  border-radius: 4px;
+  transition: width .3s;
+}
+.meter-fill.green { background: var(--accent); }
+.meter-fill.blue { background: var(--blue); }
+.meter-fill.amber { background: var(--amber); }
+.meter-fill.red { background: var(--red); }
+.meter-pct {
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 600;
+  width: 38px;
+  text-align: right;
+}
+
+/* Extra usage card */
+.extra-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin-bottom: 14px;
+}
+.extra-card .row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+.extra-card .label { color: var(--text2); font-size: 12px; }
+.extra-card .value {
+  font-family: var(--mono);
+  font-weight: 600;
+  font-size: 14px;
+}
+.extra-card .value.money { color: var(--accent); }
+.extra-card .value.limit { color: var(--text2); font-size: 12px; }
+.extra-card .sub { font-size: 11px; color: var(--text2); margin-top: 2px; }
+
+/* Estimate card */
+.estimate-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin-bottom: 14px;
+}
+.estimate-card .est-label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  color: var(--text2);
+  margin-bottom: 4px;
+  font-weight: 600;
+}
+.estimate-card .est-value {
+  font-family: var(--mono);
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--accent);
+}
+.estimate-card .est-sub {
+  font-size: 11px;
+  color: var(--text2);
+  margin-top: 2px;
+}
+
+/* History */
+.history-label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  color: var(--text2);
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+.history-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+}
+.history-table th {
+  text-align: left;
+  font-weight: 600;
+  color: var(--text2);
+  padding: 4px 4px;
+  border-bottom: 1px solid var(--border);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+.history-table td {
+  padding: 4px;
+  border-bottom: 1px solid rgba(42,45,58,.4);
+}
+.history-table .mono {
+  font-family: var(--mono);
+  font-weight: 600;
+  text-align: right;
+}
+
+/* Empty state */
+.empty {
+  text-align: center;
+  padding: 2rem 1rem;
+  color: var(--text2);
+}
+.empty h3 { color: var(--accent); font-family: var(--mono); margin-bottom: 6px; font-size: 14px; }
+.empty a { color: var(--blue); }
+
+/* Chart */
+.chart-wrap { height: 100px; margin-bottom: 12px; }
+
+.footer {
+  padding: 8px 16px;
+  border-top: 1px solid var(--border);
+  font-size: 10px;
+  color: var(--text2);
+  text-align: center;
+}
+.footer a { color: var(--blue); text-decoration: none; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Claude Tracker <span>· usage</span></h1>
+  <div class="actions">
+    <button id="btnRefresh" title="Scrape usage data now (background tab)">↻ Scrape now</button>
+    <button id="btnExport" title="Export history as JSON">Export</button>
+    <button id="btnClear" title="Clear all history">Clear</button>
+  </div>
+</div>
+
+<div class="container" id="content">
+  <div class="empty" id="empty">
+    <h3>No data yet</h3>
+    <p>Visit <a href="https://claude.ai/settings" target="_blank" id="openSettings">claude.ai/settings</a> → Usage tab<br>to start tracking automatically.</p>
+  </div>
+</div>
+
+<div class="footer">
+  Auto-scrapes every hour · Also scrapes when you visit Settings
+</div>
+
+<script src="popup.js"></script>
+</body>
+</html>
